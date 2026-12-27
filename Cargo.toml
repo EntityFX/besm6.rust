@@ -1,0 +1,14 @@
+[package]
+name = "besm6-hardcore"
+version = "0.1.0"
+edition = "2021"
+description = "Minimal BESM-6 Hardcore emulator core (Rust port)"
+license = "MIT"
+
+[lib]
+name = "besm6_hardcore"
+path = "src/lib.rs"
+
+[[bin]]
+name = "besm6-hardcore"
+path = "src/main.rs"
