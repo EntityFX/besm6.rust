@@ -2,7 +2,7 @@
 name = "besm6-hardcore"
 version = "0.1.0"
 edition = "2021"
-description = "Minimal BESM-6 Hardcore emulator core (Rust port)"
+description = "Minimal BESM-6 Hardcore emulator (Rust port)"
 license = "MIT"
 
 [lib]

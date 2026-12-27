@@ -1,0 +1,11 @@
+*NAME SUM
+*FORTRAN
+        PROGRAM SUM
+        ISUM = 1 + 2 + 3 + 4
+        PRINT 1000, ISUM
+        STOP
+ 1000   FORMAT(' SUM10 = ', I6)
+        END
+*EXECUTE
+*END FILE
+``````

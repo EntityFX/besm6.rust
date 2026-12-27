@@ -1,0 +1,10 @@
+*NAME RAW
+*FORTRAN
+        PROGRAM RAW
+        PRINT 1000
+        STOP
+ 1000   FORMAT(' RAW')
+        END
+*EXECUTE
+*END FILE
+``````

@@ -1,0 +1,16 @@
+*NAME MAX
+*FORTRAN
+        PROGRAM MAXV
+        INTEGER A(4)
+        DATA A/3, 7, 2, 5/
+        IMAX = A(1)
+        DO 10 I = 2, 4
+        IF (A(I) .GT. IMAX) IMAX = A(I)
+   10   CONTINUE
+        PRINT 1000, IMAX
+        STOP
+ 1000   FORMAT(' MAX7 = ', I6)
+        END
+*EXECUTE
+*END FILE
+``````
