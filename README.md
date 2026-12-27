@@ -42,6 +42,18 @@ DHRYSTONE GUEST CPU SECONDS:       1.5000
 DHRYSTONE GUEST DMIPS:     1.897173
 ```
 
+### Overclock
+
+`--overclock N` scales CPU speed by an integer factor while peripheral and
+timer timing stay in reference nanoseconds. Default `1` is the reference
+BESM-6 model; `2` halves the modeled per-instruction cost (250 ns -> 125 ns,
+capped at 1 ns), so guest Dhrystone DMIPS roughly doubles:
+
+```sh
+cargo run --release -- examples/dhrystone-os.dub --limit 100000000 \
+  --overclock 2 --printer-out out-overclock.txt --media-dir media/os-dubna
+```
+
 ## Tests
 
 ```sh

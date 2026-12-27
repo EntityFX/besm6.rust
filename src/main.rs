@@ -18,6 +18,7 @@ fn run() -> i32 {
     let mut printer_out: Option<String> = None;
     let mut media_dir: Option<String> = None;
     let mut input_file: Option<String> = None;
+    let mut overclock: u32 = 1;
     let mut i = 0;
     while i < args.len() {
         let a = args[i].as_str();
@@ -35,6 +36,17 @@ fn run() -> i32 {
             parsed_limit = args[i].parse::<i64>().ok();
         } else if let Some(value) = a.strip_prefix("--limit=") {
             parsed_limit = value.parse::<i64>().ok();
+        } else if a == "--overclock" && i + 1 < args.len() {
+            i += 1;
+            match args[i].parse::<u32>() {
+                Ok(value) if value > 0 => overclock = value,
+                _ => { eprintln!("--overclock expects a positive integer factor"); return 2; }
+            }
+        } else if let Some(value) = a.strip_prefix("--overclock=") {
+            match value.parse::<u32>() {
+                Ok(value) if value > 0 => overclock = value,
+                _ => { eprintln!("--overclock expects a positive integer factor"); return 2; }
+            }
         } else if job_path.is_none() {
             job_path = Some(args[i].clone());
         }
@@ -42,7 +54,7 @@ fn run() -> i32 {
     }
 
     if job_path.is_none() && !no_card {
-        eprintln!("Usage: besm6-hardcore <deck.dub> [--limit N] [--input FILE|-] [--no-card] [--printer-out FILE] [--media-dir DIR]");
+        eprintln!("Usage: besm6-hardcore <deck.dub> [--limit N] [--input FILE|-] [--no-card] [--printer-out FILE] [--media-dir DIR] [--overclock N]");
         return 2;
     }
     let mut read_input: Option<Box<dyn FnMut() -> Option<String>>> = None;
@@ -61,10 +73,14 @@ fn run() -> i32 {
         read_input = Some(Box::new(move || queue.pop_front()));
     }
     let budget = parsed_limit.unwrap_or(NativeOsBootSession::DEFAULT_INSTRUCTION_BUDGET);
-    let machine = match HardcoreMachine::create_native_os() {
+    let mut machine = match HardcoreMachine::create_native_os() {
         Ok(machine) => machine,
         Err(error) => { eprintln!("{error}"); return 1; }
     };
+    if let Err(error) = machine.set_overclock(overclock) {
+        eprintln!("{error}");
+        return 2;
+    }
     let mut loader = DubnaLoader::new(machine);
     let result = loader.run_native_os(job_path.as_deref(), no_card, budget,
         media_dir.as_deref(), read_input, 1_000);

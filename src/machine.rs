@@ -32,6 +32,7 @@ pub struct HardcoreMachine {
     io: Rc<RefCell<SupervisorIoController>>,
     halted: bool,
     instructions_executed: i64,
+    instruction_cost_ns: u64,
 }
 
 impl HardcoreMachine {
@@ -42,7 +43,14 @@ impl HardcoreMachine {
         if let Some(supervisor) = cpu.supervisor_mut() {
             supervisor.set_io(Some(Box::new(SharedSupervisorIo::new(io.clone()))));
         }
-        Ok(Self { cpu, timeline: HardwareTimeline::new(), io, halted: false, instructions_executed: 0 })
+        Ok(Self {
+            cpu,
+            timeline: HardwareTimeline::new(),
+            io,
+            halted: false,
+            instructions_executed: 0,
+            instruction_cost_ns: FUNCTIONAL_TICK_NS,
+        })
     }
 
     pub fn create_native_os() -> Result<Self, CoreError> {
@@ -59,6 +67,19 @@ impl HardcoreMachine {
     pub fn halted(&self) -> bool { self.halted }
     pub fn instructions_executed(&self) -> i64 { self.instructions_executed }
     pub fn profile(&self) -> ProcessorProfile { self.cpu.profile() }
+
+    /// Modeled nanoseconds per executed instruction (reference: 250 ns).
+    pub fn instruction_cost_ns(&self) -> u64 { self.instruction_cost_ns }
+
+    /// Scale CPU speed while keeping peripheral/timer timing in reference
+    /// nanoseconds. Factor 1 is the reference machine; >1 is overclock.
+    pub fn set_overclock(&mut self, factor: u32) -> Result<(), CoreError> {
+        if factor == 0 {
+            return Err(CoreError::invalid_argument("Overclock factor must be positive."));
+        }
+        self.instruction_cost_ns = (FUNCTIONAL_TICK_NS / factor as u64).max(1);
+        Ok(())
+    }
 
     pub fn reset(&mut self) {
         self.halted = false;
@@ -110,7 +131,7 @@ impl HardcoreMachine {
             }
             let now = self.timeline.now().nanoseconds;
             self.io.borrow_mut().set_now(now);
-            let cost = FUNCTIONAL_TICK_NS;
+            let cost = self.instruction_cost_ns;
             let idle_candidate = self.try_get_native_idle_target();
             let stop = match self.cpu.step() {
                 Ok(stop) => stop,
